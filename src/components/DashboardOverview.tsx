@@ -273,85 +273,59 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
       {/* 2. Verbatim Daily Schedule Table */}
       <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-4 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
-          <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 shrink-0">
-              <Clock className="h-5 w-5" />
+              <Clock className="h-4 w-4" />
             </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-                <h2 className="text-base font-bold text-white font-['Plus_Jakarta_Sans',sans-serif]">
-                  战时每日执行时刻表 (Daily Battle Timeboxing)
-                </h2>
+            <h2 className="text-base font-bold text-white font-['Plus_Jakarta_Sans',sans-serif]">
+              时刻表
+            </h2>
 
-                <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-950 border border-slate-800 text-xs shadow-inner">
-                  <button
-                    onClick={() => handleScheduleModeChange('mock')}
-                    className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
-                      scheduleMode === 'mock'
-                        ? 'bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/30'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
-                    }`}
-                  >
-                    <span>📝 模考日</span>
-                  </button>
-                  <button
-                    onClick={() => handleScheduleModeChange('non_mock')}
-                    className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
-                      scheduleMode === 'non_mock'
-                        ? 'bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/30'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
-                    }`}
-                  >
-                    <span>📖 复盘日 (非模考)</span>
-                  </button>
-                </div>
-
-                <span
-                  className={`text-[11px] font-mono px-2 py-0.5 rounded-full border font-semibold flex items-center gap-1 ${
-                    scheduleMode === 'mock'
-                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                      : 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
-                  }`}
-                >
-                  {scheduleMode === 'mock' ? '模考日作息 · 提醒联动' : '复盘日作息 · 提醒联动'}
-                </span>
-
-                {isScheduleCustomized && (
-                  <span className="text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
-                    <Sparkles className="h-3 w-3 text-emerald-400" />
-                    已自定义保存
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-slate-400 mt-1">
-                {scheduleMode === 'mock'
-                  ? '模考日节奏：上午数二3h全真模考 + 45m即时复盘，强制午休，下午408严格3h全真模考；21:15后大脑降频，22:30准时收书离场。'
-                  : '复盘日的核心是弥补进度落后，把大块的高强度时间给数学和408的薄弱模块，同时同样遵守21:15后的降频原则与22:30离场。'}
-              </p>
+            <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-950 border border-slate-800 text-xs shadow-inner">
+              <button
+                type="button"
+                onClick={() => handleScheduleModeChange('mock')}
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                  scheduleMode === 'mock'
+                    ? 'bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/30'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                }`}
+              >
+                <span>📝 模考日</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleScheduleModeChange('non_mock')}
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                  scheduleMode === 'non_mock'
+                    ? 'bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/30'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                }`}
+              >
+                <span>📖 复盘日</span>
+              </button>
             </div>
+
+            {isScheduleCustomized && (
+              <span className="text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-md font-semibold flex items-center gap-1">
+                <Sparkles className="h-3 w-3 text-emerald-400" />
+                已自定义
+              </span>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-            <button
-              type="button"
-              onClick={() => setIsScheduleEditOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-xs font-bold transition-all cursor-pointer shadow-xs"
-              title="随时手动持久修改时刻表（自动同步到点强提醒）"
-            >
-              <Edit3 className="h-3.5 w-3.5 text-amber-400" />
-              <span>自定义时刻表</span>
-            </button>
-
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-mono tabular-nums text-emerald-400">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-mono tabular-nums text-emerald-400">
               <span className="inline-block rounded-full h-2 w-2 bg-emerald-500" />
-              <span>东八区当前: {chinaNow.timeStr}</span>
+              <span>东八区 {chinaNow.timeStr}</span>
             </div>
 
-            <div className="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-lg p-1 text-xs">
+            <div className="flex items-center gap-0.5 bg-slate-950 border border-slate-800 rounded-lg p-0.5 text-xs">
               <button
+                type="button"
                 onClick={() => setScheduleViewMode('table')}
-                className={`flex items-center gap-1 px-2 py-1 rounded font-medium transition-colors cursor-pointer ${
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
                   scheduleViewMode === 'table'
                     ? 'bg-slate-800 text-amber-400 font-semibold'
                     : 'text-slate-400 hover:text-slate-200'
@@ -361,8 +335,9 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                 <span className="hidden sm:inline">表格版</span>
               </button>
               <button
+                type="button"
                 onClick={() => setScheduleViewMode('cards')}
-                className={`flex items-center gap-1 px-2 py-1 rounded font-medium transition-colors cursor-pointer ${
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
                   scheduleViewMode === 'cards'
                     ? 'bg-slate-800 text-amber-400 font-semibold'
                     : 'text-slate-400 hover:text-slate-200'
@@ -372,6 +347,16 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                 <span className="hidden sm:inline">时序卡</span>
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setIsScheduleEditOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-xs font-bold transition-all cursor-pointer shadow-xs"
+              title="随时手动持久修改时刻表（自动同步到点强提醒）"
+            >
+              <Edit3 className="h-3.5 w-3.5 text-amber-400" />
+              <span>自定义时刻表</span>
+            </button>
           </div>
         </div>
 
@@ -531,13 +516,9 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800/60 gap-2">
-          <span className="text-slate-400">
-            {scheduleMode === 'mock'
-              ? '模考日刚性铁律：上午数二3h + 45m趁热清选填，12:55强制午休，下午408严格3h全真模考，21:15后彻底降频，22:30准时收书离场！'
-              : '复盘日刚性铁律：上午数二3h专项攻坚，下午408主力追赶3.25h，18:30提前查漏数学，21:15大脑降频背政治+408概念，22:30准时离场！'}
-          </span>
+        <div className="flex items-center justify-end text-[11px] text-slate-400 pt-1">
           <button
+            type="button"
             onClick={() => onNavigateToTab('workstation')}
             className="text-amber-400 hover:text-amber-300 font-medium underline underline-offset-2 flex items-center gap-1 cursor-pointer"
           >

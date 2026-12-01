@@ -1159,18 +1159,19 @@ export default function App() {
 
   const [timelineJumpKey, setTimelineJumpKey] = useState<number>(0);
 
-  const handleNavigateToPoliticsTimeline = () => {
+  const handleNavigateToSubjectTimeline = (track: TimelineTrackType) => {
     setSelectedDate(todayDateStr);
-    setTimelineInitialTrack('politics');
+    setTimelineInitialTrack(track);
     setTimelineJumpKey((prev) => prev + 1);
     setActiveTab('timeline');
   };
 
+  const handleNavigateToPoliticsTimeline = () => {
+    handleNavigateToSubjectTimeline('politics');
+  };
+
   const handleNavigateToEnglishTimeline = () => {
-    setSelectedDate(todayDateStr);
-    setTimelineInitialTrack('english');
-    setTimelineJumpKey((prev) => prev + 1);
-    setActiveTab('timeline');
+    handleNavigateToSubjectTimeline('english');
   };
 
   return (
@@ -1426,7 +1427,7 @@ export default function App() {
       )}
 
       {/* Windows 11/10 Bottom-Right Native / Fallback Notification Toast */}
-      <WindowsNotificationToast onNavigateToTab={setActiveTab} />
+      <WindowsNotificationToast onNavigateToSchedule={handleNavigateToSubjectTimeline} />
     </div>
   );
 }

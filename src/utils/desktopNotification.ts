@@ -22,6 +22,7 @@ export interface ScheduleNode {
   title: string;
   subjectName: string;
   actionSummary: string;
+  subjectCategory?: ScheduleSlot['subjectCategory'];
 }
 
 export const DEFAULT_MOCK_SCHEDULE_SLOTS: ScheduleSlot[] = [
@@ -400,6 +401,7 @@ export function slotToScheduleNode(slot: ScheduleSlot): ScheduleNode {
     title: `【${timeStr} ${slot.badge || slot.subjectTitle}】${slot.subjectTitle}`,
     subjectName: slot.badge || slot.subjectTitle,
     actionSummary: `${slot.isKeyChange ? '关键改动：' : ''}${slot.content}`,
+    subjectCategory: slot.subjectCategory,
   };
 }
 
@@ -864,9 +866,10 @@ class DesktopNotificationManager {
       hour: 0,
       minute: 0,
       title: '【强提醒测试】时间节点已到 · 需手动确认',
-      subjectName: '强拦截与常驻通知',
+      subjectName: '数学二全真模考',
+      subjectCategory: 'math',
       actionSummary:
-        '到点时将弹出此居中提醒卡片（不会自动消失），同步开启浏览器标签页标题闪烁与 Windows 常驻桌面通知。请点击下方「立即切换 / 进入番茄钟」或「再延后 5 分钟」进行确认。',
+        '到点时将弹出此居中提醒卡片（不会自动消失），同步开启浏览器标签页标题闪烁与 Windows 常驻桌面通知。请点击下方「查看今日数学二日程」或「再延后 5 分钟」进行确认。',
     };
     this.triggerNotification(testNode, { force: true });
   }

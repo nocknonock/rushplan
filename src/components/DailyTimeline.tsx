@@ -141,7 +141,7 @@ export const DailyTimeline: React.FC<DailyTimelineProps> = ({
     if (initialTrack) {
       setViewTrack(initialTrack);
     }
-  }, [initialTrack]);
+  }, [initialTrack, jumpTrigger]);
 
   // Sub-phase filter for Math (Daily)
   const [mathPhaseFilter, setMathPhaseFilter] = useState<

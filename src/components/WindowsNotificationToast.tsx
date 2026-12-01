@@ -5,7 +5,7 @@ import {
   desktopNotificationManager,
 } from '../utils/desktopNotification';
 import {
-  Clock,
+  CalendarRange,
   Bell,
   AlarmClock,
   CheckCircle2,
@@ -15,13 +15,31 @@ import {
   Monitor,
 } from 'lucide-react';
 import { soundManager } from '../utils/sound';
+import { TimelineTrackType } from './DailyTimeline';
 
 interface WindowsNotificationToastProps {
-  onNavigateToTab?: (tab: 'dashboard' | 'timeline' | 'workstation') => void;
+  onNavigateToSchedule?: (track: TimelineTrackType) => void;
 }
 
+const getSubjectScheduleTarget = (
+  category?: 'math' | 'cs' | 'english' | 'politics' | 'rest'
+): { track: TimelineTrackType; buttonLabel: string } => {
+  switch (category) {
+    case 'math':
+      return { track: 'math', buttonLabel: '查看今日数学二日程' };
+    case 'cs':
+      return { track: 'cs', buttonLabel: '查看今日 408 日程' };
+    case 'english':
+      return { track: 'english', buttonLabel: '查看本周英语二日程' };
+    case 'politics':
+      return { track: 'politics', buttonLabel: '查看本周政治日程' };
+    default:
+      return { track: 'all', buttonLabel: '查看今日全景日程' };
+  }
+};
+
 export const WindowsNotificationToast: React.FC<WindowsNotificationToastProps> = ({
-  onNavigateToTab,
+  onNavigateToSchedule,
 }) => {
   const [activeEvent, setActiveEvent] = useState<ScheduleAlertEvent | null>(null);
   const [snoozeInfo, setSnoozeInfo] = useState<SnoozeStateInfo | null>(null);
@@ -57,10 +75,13 @@ export const WindowsNotificationToast: React.FC<WindowsNotificationToastProps> =
     return () => clearInterval(timer);
   }, [snoozeInfo]);
 
-  const handleSwitchNow = () => {
+  const scheduleTarget = getSubjectScheduleTarget(activeEvent?.node.subjectCategory);
+
+  const handleGoToSubjectSchedule = () => {
+    const targetTrack = getSubjectScheduleTarget(activeEvent?.node.subjectCategory).track;
     desktopNotificationManager.dismissActiveNotification();
     setActiveEvent(null);
-    onNavigateToTab?.('workstation');
+    onNavigateToSchedule?.(targetTrack);
   };
 
   const handleSnoozeFiveMinutes = () => {
@@ -189,11 +210,11 @@ export const WindowsNotificationToast: React.FC<WindowsNotificationToastProps> =
               <div className="pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button
                   type="button"
-                  onClick={handleSwitchNow}
+                  onClick={handleGoToSubjectSchedule}
                   className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-extrabold transition-all shadow-lg shadow-amber-500/20 cursor-pointer"
                 >
-                  <Clock className="h-4 w-4 shrink-0" />
-                  <span>立即切换 / 进入番茄钟</span>
+                  <CalendarRange className="h-4 w-4 shrink-0" />
+                  <span>{scheduleTarget.buttonLabel}</span>
                   <ArrowRight className="h-4 w-4 shrink-0" />
                 </button>
 
@@ -207,7 +228,7 @@ export const WindowsNotificationToast: React.FC<WindowsNotificationToastProps> =
                 </button>
               </div>
 
-              {/* Tertiary Manual Acknowledge Button (for non-Pomodoro slots like rest/departure) */}
+              {/* Tertiary Manual Acknowledge Button (for non-study slots like rest/departure) */}
               <div className="flex justify-center pt-1">
                 <button
                   type="button"
