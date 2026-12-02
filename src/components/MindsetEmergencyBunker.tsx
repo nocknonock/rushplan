@@ -1,24 +1,97 @@
 import React, { useState, useEffect } from 'react';
-import { MINDSET_CARDS, BOOST_QUOTES } from '../data/mindsetCards';
+import {
+  MINDSET_CARDS,
+  BOOST_QUOTES,
+  MOCK_EXAM_COUNSELING_CHAPTERS,
+  CounselingCallout,
+} from '../data/mindsetCards';
 import {
   HeartHandshake,
   ShieldCheck,
   AlertTriangle,
   Flame,
-  ArrowRight,
   RefreshCw,
   Wind,
   CheckCircle2,
-  Sparkles,
+  BookOpen,
+  Lightbulb,
+  Info,
+  MessageSquareQuote,
+  Compass,
 } from 'lucide-react';
+
+const MOCK_EXAM_CARD_IDS = new Set(['mock-self-handicapping', 'mock-chain-break-pain']);
+
+const CounselingCalloutBox: React.FC<{ callout: CounselingCallout }> = ({ callout }) => {
+  const styles =
+    callout.variant === 'warning'
+      ? {
+          container: 'border-amber-800/60 bg-amber-950/20',
+          header: 'text-amber-300',
+          badge: 'bg-amber-950/80 text-amber-300 border-amber-800/60',
+          icon: <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" />,
+        }
+      : callout.variant === 'tip'
+      ? {
+          container: 'border-emerald-800/60 bg-emerald-950/20',
+          header: 'text-emerald-300',
+          badge: 'bg-emerald-950/80 text-emerald-300 border-emerald-800/60',
+          icon: <Lightbulb className="h-4 w-4 text-emerald-400 shrink-0" />,
+        }
+      : {
+          container: 'border-cyan-800/60 bg-cyan-950/20',
+          header: 'text-cyan-300',
+          badge: 'bg-cyan-950/80 text-cyan-300 border-cyan-800/60',
+          icon: <Info className="h-4 w-4 text-cyan-400 shrink-0" />,
+        };
+
+  return (
+    <div className={`rounded-xl border p-4 space-y-3 ${styles.container}`}>
+      <div className={`flex items-center gap-2 text-xs sm:text-sm font-bold ${styles.header}`}>
+        {styles.icon}
+        <span>{callout.title}</span>
+      </div>
+
+      {callout.body && (
+        <p className="text-xs sm:text-[13px] text-slate-200 leading-relaxed">{callout.body}</p>
+      )}
+
+      {callout.items && callout.items.length > 0 && (
+        <div className="space-y-2.5 pt-1">
+          {callout.items.map((item, idx) => (
+            <div
+              key={idx}
+              className="rounded-lg bg-slate-950/70 border border-slate-800/80 p-3 flex items-start gap-3"
+            >
+              <span
+                className={`text-[11px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 mt-0.5 ${styles.badge}`}
+              >
+                0{idx + 1}
+              </span>
+              <div className="space-y-1 text-xs leading-relaxed">
+                <div className="font-bold text-white">{item.label}</div>
+                <p className="text-slate-300">{item.detail}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 export const MindsetEmergencyBunker: React.FC = () => {
   const [activeCardId, setActiveCardId] = useState<string>(MINDSET_CARDS[0].id);
   const [breathingStep, setBreathingStep] = useState<'idle' | 'inhale' | 'hold' | 'exhale'>('idle');
   const [breathingTimer, setBreathingTimer] = useState(0);
   const [randomQuote, setRandomQuote] = useState(BOOST_QUOTES[0]);
+  const [counselingFilter, setCounselingFilter] = useState<string>('all');
 
   const activeCard = MINDSET_CARDS.find((c) => c.id === activeCardId) || MINDSET_CARDS[0];
+  const visibleChapters =
+    counselingFilter === 'all'
+      ? MOCK_EXAM_COUNSELING_CHAPTERS
+      : MOCK_EXAM_COUNSELING_CHAPTERS.filter((ch) => ch.id === counselingFilter);
 
   const rollQuote = () => {
     const next = BOOST_QUOTES[Math.floor(Math.random() * BOOST_QUOTES.length)];
@@ -86,7 +159,7 @@ export const MindsetEmergencyBunker: React.FC = () => {
           </h1>
         </div>
         <p className="text-xs text-rose-300/80 mt-1">
-          专治后视镜懊悔、沉没成本痛感、完蛋恐慌与知识点遗漏焦虑。你比想象中更强大！
+          专治模拟卷受挫逃避、后视镜懊悔、沉没成本痛感、完蛋恐慌与无力感。你比想象中更强大！
         </p>
       </div>
 
@@ -210,29 +283,38 @@ export const MindsetEmergencyBunker: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Deep Mental Antidotes Tabs (后视镜陷阱/沉没成本/完蛋恐慌/FOMO) */}
+      {/* 3. Deep Mental Antidotes Tabs */}
       <div className="space-y-4">
         <h2 className="text-sm font-bold text-white flex items-center gap-2">
           <Flame className="h-4 w-4 text-rose-400" />
-          <span>五大心魔靶向急救药箱 (Targeted Mental Antidotes)</span>
+          <span>七大心魔靶向急救药箱 (Targeted Mental Antidotes)</span>
         </h2>
 
         {/* Tab Buttons */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-          {MINDSET_CARDS.map((card) => (
-            <button
-              key={card.id}
-              onClick={() => setActiveCardId(card.id)}
-              className={`p-2.5 rounded-lg text-left border transition-all text-xs font-semibold ${
-                activeCardId === card.id
-                  ? 'border-rose-700 bg-rose-950/50 text-rose-200 shadow-xs'
-                  : 'border-slate-800 bg-slate-900/40 text-slate-400 hover:text-slate-200 hover:bg-slate-900'
-              }`}
-            >
-              <div className="text-[11px] font-mono text-slate-500 mb-0.5">心魔诊断</div>
-              <div className="truncate">{card.trigger.slice(0, 14)}...</div>
-            </button>
-          ))}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+          {MINDSET_CARDS.map((card) => {
+            const isMockExamCard = MOCK_EXAM_CARD_IDS.has(card.id);
+            return (
+              <button
+                key={card.id}
+                onClick={() => setActiveCardId(card.id)}
+                className={`p-2.5 rounded-lg text-left border transition-all text-xs font-semibold ${
+                  activeCardId === card.id
+                    ? 'border-rose-700 bg-rose-950/50 text-rose-200 shadow-xs'
+                    : 'border-slate-800 bg-slate-900/40 text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                }`}
+              >
+                <div
+                  className={`text-[11px] font-mono mb-0.5 ${
+                    isMockExamCard ? 'text-amber-400' : 'text-slate-500'
+                  }`}
+                >
+                  {isMockExamCard ? '模拟卷专项' : '心魔诊断'}
+                </div>
+                <div className="truncate">{card.trigger.slice(0, 14)}...</div>
+              </button>
+            );
+          })}
         </div>
 
         {/* Active Antidote Article Card */}
@@ -277,6 +359,141 @@ export const MindsetEmergencyBunker: React.FC = () => {
           <blockquote className="border-l-2 border-rose-500 pl-3 py-1 text-xs italic text-slate-300">
             {activeCard.quote}
           </blockquote>
+        </div>
+      </div>
+
+      {/* 4. Full Psychological Counseling & Behavioral Correction Guide */}
+      <div className="space-y-4 pt-2 border-t border-slate-800/80">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-amber-400" />
+              <span>考研备考心理调节与纠正 · 逃避心理深度疏导</span>
+            </h2>
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              针对模拟卷打击引发的畏难逃避、自我设障与“学了这么久还是不会”的挫败感，完整实录与强制矫正规范。
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              onClick={() => setCounselingFilter('all')}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                counselingFilter === 'all'
+                  ? 'border-amber-600/80 bg-amber-950/50 text-amber-200'
+                  : 'border-slate-800 bg-slate-900/50 text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              全文通读
+            </button>
+            {MOCK_EXAM_COUNSELING_CHAPTERS.map((ch) => (
+              <button
+                key={ch.id}
+                onClick={() => setCounselingFilter(ch.id)}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                  counselingFilter === ch.id
+                    ? 'border-amber-600/80 bg-amber-950/50 text-amber-200'
+                    : 'border-slate-800 bg-slate-900/50 text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {ch.chapterNumber}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-5">
+          {visibleChapters.map((chapter) => (
+            <article
+              key={chapter.id}
+              className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6 space-y-5"
+            >
+              {/* Chapter Header */}
+              <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-800 pb-3.5">
+                <span className="px-2 py-0.5 rounded bg-rose-950/70 border border-rose-800/60 text-[11px] font-mono font-bold text-rose-300">
+                  {chapter.chapterNumber}
+                </span>
+                <h3 className="text-sm sm:text-base font-bold text-white">{chapter.shortTitle}</h3>
+              </div>
+
+              {/* User Voice Quote */}
+              <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-4 flex items-start gap-3">
+                <MessageSquareQuote className="h-4 w-4 text-rose-400 shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <div className="text-[11px] font-mono text-rose-400/90 font-semibold">
+                    备考心声 · 真实困扰
+                  </div>
+                  <p className="text-xs sm:text-[13px] text-slate-200 leading-relaxed">
+                    “{chapter.userVoice}”
+                  </p>
+                </div>
+              </div>
+
+              {/* Opening Analysis */}
+              <div className="space-y-2.5">
+                {chapter.openingParagraphs.map((para, idx) => (
+                  <p key={idx} className="text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                    {para}
+                  </p>
+                ))}
+              </div>
+
+              {/* Primary Callout */}
+              <CounselingCalloutBox callout={chapter.primaryCallout} />
+
+              {/* Breakdown Section */}
+              <div className="space-y-3">
+                <p className="text-xs sm:text-[13px] font-semibold text-slate-200">
+                  {chapter.breakdownIntro}
+                </p>
+                <div className="space-y-3">
+                  {chapter.breakdownPoints.map((point, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-lg bg-slate-950/60 border border-slate-800/80 p-4 space-y-2"
+                    >
+                      <h4 className="text-xs sm:text-[13px] font-bold text-amber-300">
+                        {point.title}
+                      </h4>
+                      {point.paragraphs.map((p, pIdx) => (
+                        <p
+                          key={pIdx}
+                          className="text-xs sm:text-[13px] text-slate-300 leading-relaxed"
+                        >
+                          {p}
+                        </p>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Action Callout */}
+              <div className="space-y-3">
+                {chapter.actionIntro && (
+                  <p className="text-xs sm:text-[13px] font-semibold text-slate-200">
+                    {chapter.actionIntro}
+                  </p>
+                )}
+                <CounselingCalloutBox callout={chapter.actionCallout} />
+              </div>
+
+              {/* Closing Encouragement */}
+              <div className="rounded-lg border border-rose-900/50 bg-rose-950/20 p-4 flex items-start gap-3">
+                <Compass className="h-4 w-4 text-rose-400 shrink-0 mt-0.5" />
+                <div className="space-y-2">
+                  {chapter.closingParagraphs.map((para, idx) => (
+                    <p
+                      key={idx}
+                      className="text-xs sm:text-[13px] text-rose-100/90 leading-relaxed font-medium"
+                    >
+                      {para}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </div>
